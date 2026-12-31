@@ -1,0 +1,72 @@
+.app-header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  /* マスタ以外は上部へ寄せる。% は横幅基準 */
+  padding: 12% 16px 0;
+}
+
+.app-header.is-master {
+  padding-top: 40px;
+}
+
+.app-title {
+  width: auto;
+  max-width: 100%;
+  height: calc(8.2cqw / var(--kanji-ratio));
+  object-fit: contain;
+}
+
+.app-title-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.app-title-text {
+  margin: 0;
+  color: #c48a1a;
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-size: 8.2cqw;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  line-height: 1.15;
+  text-indent: 0.28em;
+  text-shadow:
+    1px 0 0 #f6e2a4,
+    -1px 0 0 #f6e2a4,
+    0 1px 0 #f6e2a4,
+    0 -1px 0 #f6e2a4,
+    0 2px 3px rgba(120, 80, 10, 0.22);
+}
+
+.app-title-en {
+  margin: 1px 0 0;
+  color: #c48a1a;
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, "Times New Roman", serif;
+  font-size: 3.8cqw;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-shadow:
+    1px 0 0 #f6e2a4,
+    -1px 0 0 #f6e2a4,
+    0 1px 0 #f6e2a4,
+    0 -1px 0 #f6e2a4;
+}
+
+.leaf-button {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 46px;
+  height: 46px;
+}
+
+.leaf-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

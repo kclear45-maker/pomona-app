@@ -1,0 +1,67 @@
+.storage-load-error,
+.storage-save-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: 16px;
+  color: #4a342e;
+  text-align: center;
+}
+
+.storage-load-error {
+  gap: 14px;
+  margin: 24px 18px;
+  padding: 24px 18px;
+  background: rgba(255, 248, 244, 0.9);
+}
+
+.storage-save-error {
+  position: sticky;
+  top: 4px;
+  z-index: 5;
+  gap: 6px;
+  margin: 4px 18px 10px;
+  padding: 10px 14px 12px;
+  border: 1.5px solid #d9787a;
+  background: #fff3f1;
+}
+
+.storage-load-error-title {
+  margin: 0;
+  color: #5c4038;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.storage-load-error-title span {
+  display: inline-block;
+}
+
+.storage-save-error-title {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.storage-notice-detail {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.storage-save-error .storage-notice-detail {
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.storage-notice-button {
+  min-height: 38px;
+  border-radius: 10px;
+  padding: 0 24px;
+  background: #c9605f;
+  color: #fff;
+  font-size: 0.95rem;
+}
