@@ -4,3 +4,5 @@ dev-dist
 *.local
 .vite
 .tmp-spec-images
+.vercel
+.env*
