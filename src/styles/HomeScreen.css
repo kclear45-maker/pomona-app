@@ -67,6 +67,12 @@
   font-size: 0.86rem;
 }
 
+.home-remaining-caption {
+  font-size: clamp(0.54rem, 2.72vw, 0.78rem);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
 .home-carryover-notice {
   display: flex;
   flex-direction: column;
@@ -207,7 +213,7 @@
 
 .home-budget-item-parent {
   margin: 10px 0 0;
-  color: #7a5048;
+  color: #2f8a3a;
   font-size: 0.82rem;
 }
 
@@ -221,6 +227,10 @@
   gap: 12px;
   color: #4a342e;
   font-size: 0.92rem;
+}
+
+.home-budget-item-name {
+  color: #2f8a3a;
 }
 
 .home-budget-item-heading .is-over {

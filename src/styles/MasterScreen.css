@@ -157,14 +157,13 @@
 }
 
 .master-help {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  margin-top: 14px;
+  min-height: 40px;
   border: 1.5px solid #246b2e;
-  border-radius: 10px;
+  border-radius: 999px;
   background: #2f7a38;
   color: #fff;
-  font-size: 1.02rem;
-  letter-spacing: 0.12em;
+  font-size: 0.98rem;
+  letter-spacing: 0.04em;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  flex-shrink: 0;
 }

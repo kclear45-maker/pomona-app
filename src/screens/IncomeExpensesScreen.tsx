@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+﻿import { useState, type ReactNode } from 'react'
 import MasterModal from '../components/MasterModal.tsx'
 import {
   addAssetFormation,
@@ -368,7 +368,7 @@ export default function IncomeExpensesScreen({
       amount: editSingle
         ? String(onlyPayment.amount)
         : repeat || payments.length === 0
-          ? initialPaymentAmount(category.groupId, budgetId, budgets, month)
+          ? initialPaymentAmount(budgetId, budgets, month)
           : '',
       error: null,
       composing: repeat || payments.length === 0 || editSingle,
@@ -420,7 +420,7 @@ export default function IncomeExpensesScreen({
       ...paymentDraft,
       entryId: null,
       date: defaultEntryDate(month),
-      amount: '',
+      amount: initialPaymentAmount(paymentDraft.budgetId, budgets, month),
       error: null,
       composing: true,
       paidByCard: false,
@@ -1073,7 +1073,7 @@ function IncomeDialog({
             onChange={(event) =>
               onChange({
                 ...draft,
-                amount: event.target.value.replace(/\D/g, ''),
+                amount: event.target.value,
                 error: null,
               })
             }
@@ -1249,8 +1249,10 @@ function PaymentListRow({
 }) {
   const subItemId = target?.subItemId ?? null
   const payments = categoryMonthEntries(entries, month, category.id, subItemId, false)
+  const paidEntries = categoryMonthEntries(entries, month, category.id, subItemId, split)
   const actual = categoryMonthTotal(entries, month, category.id, subItemId, split)
   const paid = actual > 0 || payments.length > 0
+  const amountLabel = paidAmountLabel(paid, actual, unpaidLabel, paidEntries)
   const historyOnly =
     !canAdd && (isRepeatPaymentGroup(category.groupId) || payments.length > 1)
   const accordion =
@@ -1275,7 +1277,7 @@ function PaymentListRow({
             </span>
           </span>
           <span className="income-checklist-amount">
-            {paid ? formatYen(actual) : unpaidLabel}
+            {amountLabel}
           </span>
         </div>
       </div>
@@ -1298,7 +1300,7 @@ function PaymentListRow({
           </span>
         </span>
         <span className="income-checklist-amount">
-          {paid ? formatYen(actual) : unpaidLabel}
+          {amountLabel}
         </span>
       </button>
     )
@@ -1326,7 +1328,7 @@ function PaymentListRow({
           disabled={payments.length === 0}
           onClick={() => onToggle(key)}
         >
-          {paid ? formatYen(actual) : unpaidLabel}
+          {amountLabel}
           {payments.length > 0 && (
             <span className="income-accordion-caret" aria-hidden="true" />
           )}
@@ -1358,11 +1360,11 @@ function PaymentHistoryList({
             className="income-accordion-entry"
             onClick={() => onEdit(entry)}
           >
-            <span>
-              {formatEntryDate(entry.date)}
-              {entry.paidByCard === true ? ' カード' : ''}
+            <span>{formatEntryDate(entry.date)}</span>
+            <span className="income-card-pay-mark">
+              {entry.paidByCard === true && <CardPayIcon />}
+              {formatYen(entry.amount)}
             </span>
-            <span>{formatYen(entry.amount)}</span>
           </button>
         </li>
       ))}
@@ -1429,7 +1431,10 @@ function CategoryPaymentDialog({
                   onClick={() => onEdit(entry)}
                 >
                   <span>{formatEntryDate(entry.date)}</span>
-                  <span>{formatYen(entry.amount)}</span>
+                  <span className="income-card-pay-mark">
+                    {entry.paidByCard === true && <CardPayIcon />}
+                    {formatYen(entry.amount)}
+                  </span>
                 </button>
               </li>
             ))}
@@ -1466,7 +1471,7 @@ function CategoryPaymentDialog({
                 onChange={(event) =>
                   onChange({
                     ...draft,
-                    amount: event.target.value.replace(/\D/g, ''),
+                    amount: event.target.value,
                     error: null,
                   })
                 }
@@ -1525,15 +1530,56 @@ function isRepeatPaymentGroup(groupId: MasterCategory['groupId']): boolean {
   return groupId === 'variable' || groupId === 'invest' || groupId === 'saving'
 }
 
+function paidAmountLabel(
+  paid: boolean,
+  actual: number,
+  unpaidLabel: string,
+  entries: { paidByCard?: true }[],
+): ReactNode {
+  if (!paid) {
+    return unpaidLabel
+  }
+  const amount = formatYen(actual)
+  if (entries.length > 0 && entries.every((entry) => entry.paidByCard === true)) {
+    return (
+      <>
+        <CardPayIcon />
+        {amount}
+      </>
+    )
+  }
+  return amount
+}
+
+function CardPayIcon() {
+  return (
+    <svg
+      className="income-card-icon"
+      viewBox="0 0 24 16"
+      role="img"
+      aria-label="カード払い"
+    >
+      <rect
+        x="1.2"
+        y="1.2"
+        width="21.6"
+        height="13.6"
+        rx="2.2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+      <rect x="1.2" y="4.4" width="21.6" height="3.2" fill="currentColor" />
+      <rect x="4.2" y="10.1" width="7.2" height="1.7" rx="0.7" fill="currentColor" />
+    </svg>
+  )
+}
+
 function initialPaymentAmount(
-  groupId: MasterCategory['groupId'],
   budgetId: string,
   budgets: BudgetData,
   month: Month,
 ): string {
-  if (isRepeatPaymentGroup(groupId)) {
-    return ''
-  }
   const planned = budgetAmount(budgets, month, budgetId)
   return planned === null ? '' : String(planned)
 }

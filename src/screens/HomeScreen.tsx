@@ -112,9 +112,8 @@ export default function HomeScreen({
 
       <section className="home-card home-remaining-card">
         <h2 className="home-card-title">自由に使える金額</h2>
-        <p className="home-bar-caption">
-          <span className="home-flow-keep">繰越と収入から、</span>
-          <span className="home-flow-keep">支出・資産形成・カードの未払い分を引いた額</span>
+        <p className="home-bar-caption home-remaining-caption">
+          繰越と収入から、支出・資産形成・カードの未払い分を引いた額
         </p>
         {carryoverMissing && (
           <p className="home-carryover-notice">
@@ -418,7 +417,7 @@ function HomeBudgetItemRow({
     return (
       <div className="home-budget-item">
         <div className="home-budget-item-heading">
-          <span>{item.name}</span>
+          <span className="home-budget-item-name">{item.name}</span>
           <span>予算未設定</span>
         </div>
         <div className="home-budget-item-meta">使った額 {formatYen(item.used)}</div>
@@ -433,7 +432,7 @@ function HomeBudgetItemRow({
   return (
     <div className="home-budget-item">
       <div className="home-budget-item-heading">
-        <span>{item.name}</span>
+        <span className="home-budget-item-name">{item.name}</span>
         <span className={over ? 'is-over' : undefined}>
           {over ? `超過 ${formatYen(-remaining)}` : `残り ${formatYen(remaining)}`}
         </span>

@@ -78,6 +78,10 @@ export default function MasterScreen({
 
   return (
     <section className="screen master-screen" aria-label="マスタ管理">
+      <button type="button" className="master-help" onClick={onOpenHelp}>
+        使い方
+      </button>
+
       <div className="master-tabs" role="tablist" aria-label="マスタの区分">
         {masterTabs.map((item) => {
           const selected = item.id === tab.id
@@ -186,9 +190,6 @@ export default function MasterScreen({
           )
         })}
       </div>
-      <button type="button" className="master-help" onClick={onOpenHelp}>
-        使い方
-      </button>
       </div>
 
       {dialog?.kind === 'add' && (

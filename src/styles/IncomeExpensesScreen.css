@@ -147,6 +147,7 @@
 .income-entry {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   width: 100%;
   padding: 12px 0;
@@ -164,6 +165,7 @@
 }
 
 .income-entry-name {
+  color: #2f8a3a;
   font-size: 0.98rem;
 }
 
@@ -267,11 +269,26 @@
 .income-accordion-entry {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   width: 100%;
   padding: 8px 0;
   color: #6a5348;
   font-size: 0.9rem;
+}
+
+.income-card-pay-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.income-card-icon {
+  display: block;
+  width: 22px;
+  height: 15px;
+  flex-shrink: 0;
+  color: #d9787a;
 }
 
 .income-checklist-list > li > .income-accordion:not(:last-child):has(> .income-checklist-summary) .income-checklist-summary,
@@ -290,7 +307,7 @@
 
 .income-checklist-subitem .income-checklist-name {
   font-size: 0.92rem;
-  color: #6a5348;
+  color: #7eb888;
 }
 
 .income-checklist-name,
@@ -299,6 +316,7 @@
 }
 
 .income-checklist-name {
+  color: #2f8a3a;
   font-size: 0.98rem;
 }
 
@@ -328,6 +346,9 @@
 }
 
 .income-checklist-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   flex-shrink: 0;
   color: #4a433c;
   font-size: 1rem;

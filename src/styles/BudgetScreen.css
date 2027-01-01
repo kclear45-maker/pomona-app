@@ -190,6 +190,7 @@
 }
 
 .budget-subitem .budget-item-name {
+  color: #7eb888;
   font-size: 0.92rem;
 }
 
@@ -199,14 +200,20 @@
 }
 
 .budget-item-name {
+  color: #2f8a3a;
   font-size: 0.98rem;
 }
 
 .budget-item-amount {
   flex-shrink: 0;
   min-width: 4.5em;
+  color: #4a433c;
   font-size: 1rem;
   text-align: right;
+}
+
+.budget-subitem .budget-item-amount {
+  color: #6a5348;
 }
 
 .budget-form {

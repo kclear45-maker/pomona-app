@@ -148,10 +148,11 @@ export function formatYen(amount: number): string {
 }
 
 export function parseAmountInput(raw: string): number | null {
-  if (!/^\d+$/.test(raw)) {
+  const digits = raw.replace(/[,，]/g, '')
+  if (!/^\d+$/.test(digits)) {
     return null
   }
-  const amount = Number(raw)
+  const amount = Number(digits)
   if (!Number.isSafeInteger(amount)) {
     return null
   }
