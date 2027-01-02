@@ -42,7 +42,8 @@ import {
 } from '../domain/income.ts'
 import {
   carryoverAmount,
-  setCarryoverAmount,
+  carryoverParts,
+  setCarryoverParts,
   type CarryoverData,
 } from '../domain/carryover.ts'
 import {
@@ -86,7 +87,8 @@ type IncomeExpensesScreenProps = {
 }
 
 type CarryoverDraft = {
-  amount: string
+  deposit: string
+  cash: string
   error: string | null
 }
 
@@ -139,6 +141,7 @@ export default function IncomeExpensesScreen({
   const [paymentDraft, setPaymentDraft] = useState<PaymentDraft | null>(null)
   const [expandedPaymentKeys, setExpandedPaymentKeys] = useState<string[]>([])
   const visibleCarryover = carryoverAmount(carryovers, month)
+  const visibleCarryoverParts = carryoverParts(carryovers, month)
   const visibleIncome = incomeEntriesInMonth(income, month)
   const visibleAssetFormation = assetFormationEntriesInMonth(assetFormation, month)
   const carryoverAndIncome = (visibleCarryover ?? 0) + incomeTotal(visibleIncome)
@@ -176,7 +179,8 @@ export default function IncomeExpensesScreen({
 
   function openCarryover() {
     setCarryoverDraft({
-      amount: visibleCarryover === null ? '' : String(visibleCarryover),
+      deposit: visibleCarryoverParts === null ? '' : String(visibleCarryoverParts.deposit),
+      cash: visibleCarryoverParts === null ? '' : String(visibleCarryoverParts.cash),
       error: null,
     })
   }
@@ -185,13 +189,25 @@ export default function IncomeExpensesScreen({
     if (carryoverDraft === null) {
       return
     }
-    const parsed = parseBudgetAmountInput(carryoverDraft.amount)
-    if (parsed === null) {
+    const deposit = parseBudgetAmountInput(carryoverDraft.deposit)
+    const cash = parseBudgetAmountInput(carryoverDraft.cash)
+    if (deposit === null || cash === null) {
       setCarryoverDraft({ ...carryoverDraft, error: '金額は0以上の整数で入力してください' })
       return
     }
+    if (deposit.kind === 'unset' && cash.kind === 'unset') {
+      if (visibleCarryover !== null) {
+        setCarryoverDraft({ ...carryoverDraft, error: '預金と現金を入力してください' })
+        return
+      }
+      setCarryoverDraft(null)
+      return
+    }
     onCarryoverChange(
-      setCarryoverAmount(carryovers, month, parsed.kind === 'unset' ? null : parsed.amount),
+      setCarryoverParts(carryovers, month, {
+        deposit: deposit.kind === 'unset' ? 0 : deposit.amount,
+        cash: cash.kind === 'unset' ? 0 : cash.amount,
+      }),
     )
     setCarryoverDraft(null)
   }
@@ -200,7 +216,7 @@ export default function IncomeExpensesScreen({
     if (!window.confirm('この繰越を削除しますか？')) {
       return
     }
-    onCarryoverChange(setCarryoverAmount(carryovers, month, null))
+    onCarryoverChange(setCarryoverParts(carryovers, month, null))
     setCarryoverDraft(null)
   }
 
@@ -642,8 +658,22 @@ export default function IncomeExpensesScreen({
               disabled={!canEdit}
               onClick={openCarryover}
             >
-              <span>前月からの繰越</span>
-              <span>{formatYen(visibleCarryover ?? 0)}</span>
+              <span className="income-carryover-main">
+                <span>前月からの繰越</span>
+                <span>{formatYen(visibleCarryover ?? 0)}</span>
+              </span>
+              {visibleCarryoverParts !== null && (
+                <span className="income-carryover-parts">
+                  <span className="income-carryover-part">
+                    <span>預金</span>
+                    <span>{formatYen(visibleCarryoverParts.deposit)}</span>
+                  </span>
+                  <span className="income-carryover-part">
+                    <span>現金</span>
+                    <span>{formatYen(visibleCarryoverParts.cash)}</span>
+                  </span>
+                </span>
+              )}
             </button>
           </section>
 
@@ -782,6 +812,7 @@ export default function IncomeExpensesScreen({
       {carryoverDraft !== null && (
         <CarryoverDialog
           draft={carryoverDraft}
+          previousTotal={visibleCarryoverParts === null ? visibleCarryover : null}
           onChange={setCarryoverDraft}
           onClose={() => setCarryoverDraft(null)}
           onSave={saveCarryover}
@@ -858,17 +889,20 @@ function TabButton({
 
 function CarryoverDialog({
   draft,
+  previousTotal,
   onChange,
   onClose,
   onSave,
   onDelete,
 }: {
   draft: CarryoverDraft
+  previousTotal: number | null
   onChange: (draft: CarryoverDraft) => void
   onClose: () => void
   onSave: () => void
   onDelete: (() => void) | null
 }) {
+  const totalLabel = carryoverDraftTotal(draft.deposit, draft.cash)
   return (
     <MasterModal title="前月からの繰越" onClose={onClose}>
       <form
@@ -878,15 +912,33 @@ function CarryoverDialog({
           onSave()
         }}
       >
+        {previousTotal !== null && (
+          <p className="income-carryover-previous">
+            これまでの繰越 {formatYen(previousTotal)}
+          </p>
+        )}
         <label className="expense-field">
-          金額
+          預金
           <input
             inputMode="numeric"
-            value={draft.amount}
+            value={draft.deposit}
             placeholder="金額を入力"
-            onChange={(event) => onChange({ ...draft, amount: event.target.value, error: null })}
+            onChange={(event) => onChange({ ...draft, deposit: event.target.value, error: null })}
           />
         </label>
+        <label className="expense-field">
+          現金
+          <input
+            inputMode="numeric"
+            value={draft.cash}
+            placeholder="金額を入力"
+            onChange={(event) => onChange({ ...draft, cash: event.target.value, error: null })}
+          />
+        </label>
+        <p className="income-carryover-total">
+          <span>合計</span>
+          <span>{totalLabel}</span>
+        </p>
         {draft.error !== null && <p className="expense-form-error">{draft.error}</p>}
         <div className="expense-actions">
           <button type="submit" className="expense-save">
@@ -901,6 +953,20 @@ function CarryoverDialog({
       </form>
     </MasterModal>
   )
+}
+
+function carryoverDraftTotal(deposit: string, cash: string): string {
+  const parsedDeposit = parseBudgetAmountInput(deposit)
+  const parsedCash = parseBudgetAmountInput(cash)
+  if (parsedDeposit === null || parsedCash === null) {
+    return '—'
+  }
+  if (parsedDeposit.kind === 'unset' && parsedCash.kind === 'unset') {
+    return '—'
+  }
+  const depositAmount = parsedDeposit.kind === 'unset' ? 0 : parsedDeposit.amount
+  const cashAmount = parsedCash.kind === 'unset' ? 0 : parsedCash.amount
+  return formatYen(depositAmount + cashAmount)
 }
 
 function IncomeDialog({

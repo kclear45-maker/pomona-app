@@ -159,6 +159,10 @@
   gap: 8px;
 }
 
+.master-modal-actions.is-pair {
+  grid-template-columns: 1fr 1fr;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

@@ -55,25 +55,25 @@ export default defineConfig({
         background_color: '#ffffff',
         icons: [
           {
-            src: 'pwa-192x192.png?v=20261231b',
+            src: 'pwa-192x192.png?v=20270102a',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'pwa-512x512.png?v=20261231b',
+            src: 'pwa-512x512.png?v=20270102a',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'pwa-192x192-maskable.png?v=20261231b',
+            src: 'pwa-192x192-maskable.png?v=20270102a',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'maskable',
           },
           {
-            src: 'pwa-512x512-maskable.png?v=20261231b',
+            src: 'pwa-512x512-maskable.png?v=20270102a',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',

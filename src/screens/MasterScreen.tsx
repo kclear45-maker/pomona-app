@@ -37,7 +37,13 @@ type DetailDialog = {
   categoryId: string
 }
 
-type DialogState = AddDialog | DetailDialog | null
+type SubItemDialogState = {
+  kind: 'subitem'
+  categoryId: string
+  subItemId: string
+}
+
+type DialogState = AddDialog | DetailDialog | SubItemDialogState | null
 
 export default function MasterScreen({
   master,
@@ -170,15 +176,24 @@ export default function MasterScreen({
                     {item.subItems.length > 0 && (
                       <ul className="master-subentry-list">
                         {item.subItems.map((subItem) => (
-                          <li
-                            key={subItem.id}
-                            className={
-                              item.selected
-                                ? 'master-subentry is-selected'
-                                : 'master-subentry'
-                            }
-                          >
-                            <span>{subItem.name}</span>
+                          <li key={subItem.id}>
+                            <button
+                              type="button"
+                              className={
+                                item.selected
+                                  ? 'master-subentry is-selected'
+                                  : 'master-subentry'
+                              }
+                              onClick={() =>
+                                setDialog({
+                                  kind: 'subitem',
+                                  categoryId: item.id,
+                                  subItemId: subItem.id,
+                                })
+                              }
+                            >
+                              {subItem.name}
+                            </button>
                           </li>
                         ))}
                       </ul>
@@ -203,6 +218,16 @@ export default function MasterScreen({
       {dialog?.kind === 'detail' && (
         <CategoryDetailDialog
           categoryId={dialog.categoryId}
+          master={master}
+          canEdit={canEdit}
+          onChange={onChange}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog?.kind === 'subitem' && (
+        <SubItemDialog
+          categoryId={dialog.categoryId}
+          subItemId={dialog.subItemId}
           master={master}
           canEdit={canEdit}
           onChange={onChange}
@@ -274,7 +299,6 @@ function CategoryDetailDialog({
   )
   const [categoryName, setCategoryName] = useState(category?.name ?? '')
   const [subName, setSubName] = useState('')
-  const [selectedSubId, setSelectedSubId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   if (category === undefined) {
@@ -304,24 +328,12 @@ function CategoryDetailDialog({
     if (named === null) {
       return
     }
-    if (selectedSubId === null) {
-      const result = addSubItem(named, categoryId, subName)
-      if (result.error !== null) {
-        setError(result.error)
-        return
-      }
-      onChange(result.master)
-      setSubName('')
-      setError(null)
-      return
-    }
-    const result = renameSubItem(named, categoryId, selectedSubId, subName)
+    const result = addSubItem(named, categoryId, subName)
     if (result.error !== null) {
       setError(result.error)
       return
     }
     onChange(result.master)
-    setSelectedSubId(null)
     setSubName('')
     setError(null)
   }
@@ -335,51 +347,12 @@ function CategoryDetailDialog({
     if (named === null) {
       return
     }
-    if (selectedSubId === null) {
-      if (subName.trim() !== '') {
-        setError('小項目を追加するには「登録」を押してください')
-        return
-      }
-      onChange(named)
-      onClose()
-      return
-    }
-    const selected = current.subItems.find((item) => item.id === selectedSubId)
-    if (selected !== undefined && subName.trim() !== selected.name) {
-      const result = renameSubItem(named, categoryId, selectedSubId, subName)
-      if (result.error !== null) {
-        setError(result.error)
-        return
-      }
-      onChange(result.master)
-      onClose()
+    if (subName.trim() !== '') {
+      setError('小項目を追加するには「登録」を押してください')
       return
     }
     onChange(named)
     onClose()
-  }
-
-  function removeSub() {
-    if (!canEdit || selectedSubId === null) {
-      setError('削除する小項目を選んでください')
-      return
-    }
-    const target = current.subItems.find((item) => item.id === selectedSubId)
-    if (target === undefined) {
-      return
-    }
-    if (!window.confirm(`小項目「${target.name}」を削除しますか？過去の記録は残ります。`)) {
-      return
-    }
-    const result = deleteSubItem(master, categoryId, selectedSubId)
-    if (result.error !== null) {
-      setError(result.error)
-      return
-    }
-    onChange(result.master)
-    setSelectedSubId(null)
-    setSubName('')
-    setError(null)
   }
 
   function removeCategory() {
@@ -402,12 +375,6 @@ function CategoryDetailDialog({
     onClose()
   }
 
-  function selectSub(item: MasterCategory['subItems'][number]) {
-    setSelectedSubId(item.id)
-    setSubName(item.name)
-    setError(null)
-  }
-
   return (
     <MasterModal title={category.name} onClose={onClose}>
       {editableName && (
@@ -422,27 +389,8 @@ function CategoryDetailDialog({
           />
         </label>
       )}
-      <p className="master-sub-heading">小項目を追加・編集</p>
+      <p className="master-sub-heading">小項目を追加</p>
       <p className="master-sub-hint">入力して「登録」。終わったら「完了」</p>
-      {category.subItems.length > 0 && (
-        <ul className="master-sub-list">
-          {category.subItems.map((item) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                className={
-                  item.id === selectedSubId
-                    ? 'master-sub-item is-selected'
-                    : 'master-sub-item'
-                }
-                onClick={() => selectSub(item)}
-              >
-                {item.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
       <label className="master-field">
         <span className="visually-hidden">小項目の名前</span>
         <input
@@ -456,7 +404,7 @@ function CategoryDetailDialog({
         />
       </label>
       {error !== null && <p className="master-form-error">{error}</p>}
-      <div className="master-modal-actions">
+      <div className="master-modal-actions is-pair">
         <button
           type="button"
           className="master-btn master-btn-save"
@@ -473,14 +421,6 @@ function CategoryDetailDialog({
         >
           完了
         </button>
-        <button
-          type="button"
-          className="master-btn master-btn-delete"
-          disabled={!canEdit}
-          onClick={removeSub}
-        >
-          削除
-        </button>
       </div>
       {category.origin === 'custom' && canEdit && (
         <button
@@ -491,6 +431,100 @@ function CategoryDetailDialog({
           この項目を削除
         </button>
       )}
+    </MasterModal>
+  )
+}
+
+function SubItemDialog({
+  categoryId,
+  subItemId,
+  master,
+  canEdit,
+  onChange,
+  onClose,
+}: {
+  categoryId: string
+  subItemId: string
+  master: MasterData
+  canEdit: boolean
+  onChange: (master: MasterData) => void
+  onClose: () => void
+}) {
+  const category = master.categories.find(
+    (item) => item.id === categoryId && !item.deleted,
+  )
+  const subItem = category?.subItems.find((item) => item.id === subItemId)
+  const [name, setName] = useState(subItem?.name ?? '')
+  const [error, setError] = useState<string | null>(null)
+
+  if (category === undefined || subItem === undefined) {
+    return null
+  }
+
+  const currentSubItem = subItem
+
+  function save() {
+    if (!canEdit) {
+      onClose()
+      return
+    }
+    const result = renameSubItem(master, categoryId, subItemId, name)
+    if (result.error !== null) {
+      setError(result.error)
+      return
+    }
+    onChange(result.master)
+    onClose()
+  }
+
+  function remove() {
+    if (!canEdit) {
+      return
+    }
+    if (!window.confirm(`小項目「${currentSubItem.name}」を削除しますか？過去の記録は残ります。`)) {
+      return
+    }
+    const result = deleteSubItem(master, categoryId, subItemId)
+    if (result.error !== null) {
+      setError(result.error)
+      return
+    }
+    onChange(result.master)
+    onClose()
+  }
+
+  return (
+    <MasterModal title={currentSubItem.name} onClose={onClose}>
+      <label className="master-field">
+        <span>小項目の名前</span>
+        <input
+          value={name}
+          disabled={!canEdit}
+          onChange={(event) => {
+            setName(event.target.value)
+            setError(null)
+          }}
+        />
+      </label>
+      {error !== null && <p className="master-form-error">{error}</p>}
+      <div className="master-modal-actions is-pair">
+        <button
+          type="button"
+          className="master-btn master-btn-save"
+          disabled={!canEdit}
+          onClick={save}
+        >
+          登録
+        </button>
+        <button
+          type="button"
+          className="master-btn master-btn-delete"
+          disabled={!canEdit}
+          onClick={remove}
+        >
+          削除
+        </button>
+      </div>
     </MasterModal>
   )
 }

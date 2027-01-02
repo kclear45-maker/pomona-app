@@ -68,11 +68,39 @@
 
 .income-carryover-row {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  gap: 8px;
   width: 100%;
   padding: 12px 0;
   text-align: left;
+  color: #4a433c;
+  font-size: 1rem;
+}
+
+.income-carryover-main,
+.income-carryover-part,
+.income-carryover-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.income-carryover-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #6a5348;
+  font-size: 0.92rem;
+}
+
+.income-carryover-previous,
+.income-carryover-total {
+  margin: 0;
+  color: #6a5348;
+  font-size: 0.92rem;
+}
+
+.income-carryover-total {
   color: #4a433c;
   font-size: 1rem;
 }
